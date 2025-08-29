@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <title>💬 WebSocket Chat</title>
+  <style>
+    body { font-family: Arial, sans-serif; }
+    .chat-container {
+      width: 400px;
+      margin: auto;
+    }
+    .messages {
+      height: 300px;
+      overflow-y: auto;
+      border: 1px solid #ccc;
+      padding: 10px;
+      background: #f9f9f9;
+    }
+    .message {
+      margin: 5px 0;
+      padding: 8px;
+      border-radius: 5px;
+    }
+    .mine {
+      background: #d1e7dd;
+      text-align: right;
+    }
+    .other {
+      background: #f8d7da;
+      text-align: left;
+    }
+    .timestamp {
+      font-size: 0.8em;
+      color: gray;
+      margin-left: 10px;
+    }
+    form {
+      display: flex;
+      margin-top: 10px;
+    }
+    input {
+      flex: 1;
+      padding: 8px;
+    }
+    button {
+      padding: 8px;
+    }
+  </style>
+</head>
+<body>
+  <div class="chat-container">
+    <h2>💬 WebSocket Chat</h2>
+    <div class="messages" id="messages"></div>
+    <form id="chatForm">
+      <input id="messageInput" placeholder="Type your message..." autocomplete="off" />
+      <button>Send</button>
+    </form>
+  </div>
+
+  <!-- Socket.IO -->
+  <script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+  <script>
+    const socket = io("http://localhost:3001");
+
+    let username = prompt("Enter your username") || "Anonymous";
+
+    socket.on("chat message", (data) => {
+      const messagesDiv = document.getElementById("messages");
+      const msgDiv = document.createElement("div");
+      msgDiv.classList.add("message");
+      msgDiv.classList.add(data.user === username ? "mine" : "other");
+      msgDiv.innerHTML = `<strong>${data.user}:</strong> ${data.msg} <span class="timestamp">${data.time}</span>`;
+      messagesDiv.appendChild(msgDiv);
+      messagesDiv.scrollTop = messagesDiv.scrollHeight;
+    });
+
+    document.getElementById("chatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const messageInput = document.getElementById("messageInput");
+      if (messageInput.value.trim()) {
+        socket.emit("chat message", { user: username, msg: messageInput.value });
+        messageInput.value = "";
+      }
+    });
+  </script>
+</body>
+</html>
